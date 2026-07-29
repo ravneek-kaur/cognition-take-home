@@ -41,35 +41,38 @@ function buildWhere(params: URLSearchParams): Prisma.UserWhereInput {
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const requestedPage = Number(params.get("page"));
-  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const where = buildWhere(params);
 
-  const [total, users] = await Promise.all([
-    prisma.user.count({ where }),
-    prisma.user.findMany({
-      where,
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        email: true,
-        kycStatus: true,
-        isPrimary: true,
-        canWithdraw: true,
-        cardStatus: true,
-      },
-    }),
-  ]);
+  const total = await prisma.user.count({ where });
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page =
+    Number.isInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, totalPages)
+      : 1;
+
+  const users = await prisma.user.findMany({
+    where,
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      kycStatus: true,
+      isPrimary: true,
+      canWithdraw: true,
+      cardStatus: true,
+    },
+  });
 
   const body: UsersResponse = {
     users: users as UserRow[],
     page,
     pageSize: PAGE_SIZE,
     total,
-    totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    totalPages,
   };
 
   return NextResponse.json(body);

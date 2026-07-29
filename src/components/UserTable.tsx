@@ -155,10 +155,8 @@ export default function UserTable() {
                     {user.id}
                   </a>
                 </td>
-                <td>
-                  <span className={`${styles.status} ${styles[`status${user.kycStatus}`]}`}>
-                    {KYC_STATUS_LABELS[user.kycStatus]}
-                  </span>
+                <td className={`${styles.status} ${styles[`status${user.kycStatus}`]}`}>
+                  {KYC_STATUS_LABELS[user.kycStatus]}
                 </td>
                 <td className={styles.center}>
                   {user.isPrimary ? <CheckIcon /> : <span className={styles.dash}>--</span>}
