@@ -90,9 +90,18 @@ function statusesFor(random: number): {
 
 const USER_COUNT = 120;
 
+const REVIEW_STAFF = [
+  { id: 1, name: "Dana Whitfield", role: "REVIEWER" },
+  { id: 2, name: "Marcus Oyelaran", role: "REVIEWER" },
+  { id: 3, name: "Sasha Lindqvist", role: "VIEWER" },
+];
+
 async function main() {
   const random = makeRandom(20260729);
 
+  await prisma.auditLog.deleteMany();
+  await prisma.case.deleteMany();
+  await prisma.reviewStaff.deleteMany();
   await prisma.user.deleteMany();
 
   const users = Array.from({ length: USER_COUNT }, (_, index) => {
@@ -110,8 +119,16 @@ async function main() {
   });
 
   await prisma.user.createMany({ data: users });
+  await prisma.reviewStaff.createMany({ data: REVIEW_STAFF });
 
-  console.log(`Seeded ${users.length} users.`);
+  // One open review case per customer so the queue has something to show.
+  await prisma.case.createMany({
+    data: users.map((user) => ({ userId: user.id, status: "PENDING" })),
+  });
+
+  console.log(
+    `Seeded ${users.length} users, ${REVIEW_STAFF.length} review staff, and ${users.length} cases.`,
+  );
 }
 
 main()

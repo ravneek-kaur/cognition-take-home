@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import ActingStaffProvider from "@/components/ActingStaffProvider";
+import AppHeader from "@/components/AppHeader";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -26,7 +28,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+        <ActingStaffProvider>
+          <AppHeader />
+          {children}
+        </ActingStaffProvider>
       </body>
     </html>
   );

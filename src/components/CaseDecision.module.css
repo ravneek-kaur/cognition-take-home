@@ -1,0 +1,55 @@
+.panel {
+  padding: 20px 24px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.panelTitle {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.approve,
+.reject {
+  padding: 9px 18px;
+  font: inherit;
+  font-size: 14px;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.approve {
+  background: #1f9d55;
+}
+
+.reject {
+  background: #c0392b;
+}
+
+.approve:disabled,
+.reject:disabled {
+  background: #c9cdd3;
+  cursor: not-allowed;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.error {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--failed-fg);
+}

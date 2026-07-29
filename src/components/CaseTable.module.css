@@ -71,25 +71,26 @@
   background: #f7f8fa;
 }
 
-.table tbody tr:hover {
+.row {
+  cursor: pointer;
+}
+
+.row:hover td:not(.status),
+.row:focus-visible td:not(.status) {
   background: #f2f7fd;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
 }
 
 .center {
   text-align: center;
 }
 
-.idLink {
+.idCell {
   color: var(--link);
-  cursor: pointer;
-  background: none;
-  border: none;
-  font: inherit;
-  padding: 0;
-}
-
-.idLink:hover {
-  text-decoration: underline;
 }
 
 .status {

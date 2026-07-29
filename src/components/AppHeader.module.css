@@ -1,0 +1,58 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 32px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nav {
+  display: flex;
+  gap: 18px;
+  margin-right: auto;
+}
+
+.link,
+.linkActive {
+  padding: 4px 0;
+  font-size: 15px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+
+.link:hover {
+  color: var(--foreground);
+}
+
+.linkActive {
+  color: var(--foreground);
+  border-bottom-color: var(--link);
+}
+
+.actingAs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actingAsLabel {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.select {
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}

@@ -1,17 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import styles from "./UserTable.module.css";
+import { useRouter } from "next/navigation";
+import styles from "./CaseTable.module.css";
 import {
   CARD_STATUSES,
   CARD_STATUS_LABELS,
+  CASE_STATUSES,
+  CASE_STATUS_LABELS,
   KYC_STATUSES,
   KYC_STATUS_LABELS,
-  type UsersResponse,
+  type CasesResponse,
 } from "@/lib/users";
 
-const EMPTY_RESPONSE: UsersResponse = {
-  users: [],
+const EMPTY_RESPONSE: CasesResponse = {
+  cases: [],
   page: 1,
   pageSize: 0,
   total: 0,
@@ -49,10 +52,12 @@ function RefreshIcon() {
   );
 }
 
-export default function UserTable() {
-  const [data, setData] = useState<UsersResponse>(EMPTY_RESPONSE);
+export default function CaseTable() {
+  const router = useRouter();
+  const [data, setData] = useState<CasesResponse>(EMPTY_RESPONSE);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [caseStatus, setCaseStatus] = useState("");
   const [kycStatus, setKycStatus] = useState("");
   const [cardStatus, setCardStatus] = useState("");
   const [showFilters, setShowFilters] = useState(true);
@@ -65,22 +70,23 @@ export default function UserTable() {
 
     const params = new URLSearchParams({ page: String(page) });
     if (search.trim()) params.set("search", search.trim());
+    if (caseStatus) params.set("caseStatus", caseStatus);
     if (kycStatus) params.set("kycStatus", kycStatus);
     if (cardStatus) params.set("cardStatus", cardStatus);
 
     try {
-      const response = await fetch(`/api/users?${params.toString()}`);
+      const response = await fetch(`/api/cases?${params.toString()}`);
       if (!response.ok) {
         throw new Error(`Request failed with status ${response.status}`);
       }
-      setData((await response.json()) as UsersResponse);
+      setData((await response.json()) as CasesResponse);
     } catch {
-      setError("Could not load users. Please try again.");
+      setError("Could not load cases. Please try again.");
       setData(EMPTY_RESPONSE);
     } finally {
       setIsLoading(false);
     }
-  }, [page, search, kycStatus, cardStatus]);
+  }, [page, search, caseStatus, kycStatus, cardStatus]);
 
   useEffect(() => {
     const timeout = setTimeout(load, 200);
@@ -89,7 +95,7 @@ export default function UserTable() {
 
   useEffect(() => {
     setPage(1);
-  }, [search, kycStatus, cardStatus]);
+  }, [search, caseStatus, kycStatus, cardStatus]);
 
   return (
     <section className={styles.card}>
@@ -99,10 +105,23 @@ export default function UserTable() {
             className={styles.search}
             type="search"
             placeholder="Search by name, email, or user ID"
-            aria-label="Search users"
+            aria-label="Search customers"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
+          <select
+            className={styles.select}
+            aria-label="Filter by case status"
+            value={caseStatus}
+            onChange={(event) => setCaseStatus(event.target.value)}
+          >
+            <option value="">All case statuses</option>
+            {CASE_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {CASE_STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
           <select
             className={styles.select}
             aria-label="Filter by KYC status"
@@ -143,37 +162,56 @@ export default function UserTable() {
               <th scope="col">Is Primary</th>
               <th scope="col">Can Withdraw</th>
               <th scope="col">Card Status</th>
+              <th scope="col">Case Status</th>
             </tr>
           </thead>
           <tbody>
-            {data.users.map((user) => (
-              <tr key={user.id}>
-                <td>{user.firstName}</td>
-                <td>{user.lastName}</td>
-                <td>
-                  <a className={styles.idLink} href={`mailto:${user.email}`}>
-                    {user.id}
-                  </a>
-                </td>
-                <td className={`${styles.status} ${styles[`status${user.kycStatus}`]}`}>
-                  {KYC_STATUS_LABELS[user.kycStatus]}
+            {data.cases.map((kycCase) => (
+              <tr
+                key={kycCase.id}
+                className={styles.row}
+                tabIndex={0}
+                role="link"
+                aria-label={`Open case ${kycCase.id} for ${kycCase.user.firstName} ${kycCase.user.lastName}`}
+                onClick={() => router.push(`/cases/${kycCase.id}`)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    router.push(`/cases/${kycCase.id}`);
+                  }
+                }}
+              >
+                <td>{kycCase.user.firstName}</td>
+                <td>{kycCase.user.lastName}</td>
+                <td className={styles.idCell}>{kycCase.user.id}</td>
+                <td className={`${styles.status} ${styles[`status${kycCase.user.kycStatus}`]}`}>
+                  {KYC_STATUS_LABELS[kycCase.user.kycStatus]}
                 </td>
                 <td className={styles.center}>
-                  {user.isPrimary ? <CheckIcon /> : <span className={styles.dash}>--</span>}
+                  {kycCase.user.isPrimary ? (
+                    <CheckIcon />
+                  ) : (
+                    <span className={styles.dash}>--</span>
+                  )}
                 </td>
                 <td className={styles.center}>
-                  {user.canWithdraw ? <CheckIcon /> : <span className={styles.dash}>--</span>}
+                  {kycCase.user.canWithdraw ? (
+                    <CheckIcon />
+                  ) : (
+                    <span className={styles.dash}>--</span>
+                  )}
                 </td>
-                <td>{CARD_STATUS_LABELS[user.cardStatus]}</td>
+                <td>{CARD_STATUS_LABELS[kycCase.user.cardStatus]}</td>
+                <td>{CASE_STATUS_LABELS[kycCase.status]}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        {!isLoading && !error && data.users.length === 0 && (
-          <p className={styles.message}>No users match the current filters.</p>
+        {!isLoading && !error && data.cases.length === 0 && (
+          <p className={styles.message}>No cases match the current filters.</p>
         )}
-        {isLoading && data.users.length === 0 && <p className={styles.message}>Loading users…</p>}
+        {isLoading && data.cases.length === 0 && <p className={styles.message}>Loading cases…</p>}
         {error && <p className={styles.message}>{error}</p>}
       </div>
 
@@ -214,7 +252,7 @@ export default function UserTable() {
           <button
             type="button"
             className={styles.iconButton}
-            aria-label="Refresh users"
+            aria-label="Refresh cases"
             onClick={load}
           >
             <RefreshIcon />
