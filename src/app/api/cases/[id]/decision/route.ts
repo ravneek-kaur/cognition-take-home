@@ -11,6 +11,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Invalid case id." }, { status: 400 });
   }
 
+  const staff = await getActingStaff(request);
+  if (!staff) {
+    return NextResponse.json({ error: "No review staff selected." }, { status: 401 });
+  }
+  if (staff.role !== "REVIEWER") {
+    return NextResponse.json(
+      { error: "Only reviewers can approve or reject cases." },
+      { status: 403 },
+    );
+  }
+
   let action: unknown;
   try {
     action = (await request.json())?.action;
@@ -22,17 +33,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json(
       { error: "action must be one of APPROVE, REJECT." },
       { status: 400 },
-    );
-  }
-
-  const staff = await getActingStaff(request);
-  if (!staff) {
-    return NextResponse.json({ error: "No review staff selected." }, { status: 401 });
-  }
-  if (staff.role !== "REVIEWER") {
-    return NextResponse.json(
-      { error: "Only reviewers can approve or reject cases." },
-      { status: 403 },
     );
   }
 

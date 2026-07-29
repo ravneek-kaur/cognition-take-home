@@ -52,7 +52,7 @@ export function isCaseStatus(value: string): value is CaseStatus {
 }
 
 export function isDecisionAction(value: string): value is DecisionAction {
-  return value in DECISION_OUTCOMES;
+  return Object.prototype.hasOwnProperty.call(DECISION_OUTCOMES, value);
 }
 
 export type CustomerRow = {

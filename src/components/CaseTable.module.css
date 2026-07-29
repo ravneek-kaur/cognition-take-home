@@ -93,9 +93,8 @@
   color: var(--link);
 }
 
+/* Tinted cells keep the shared td border, so row dividers stay visible. */
 .status {
-  /* Translucent divider so the row boundary stays visible on tinted cells. */
-  border-bottom-color: rgba(31, 41, 51, 0.12);
   text-align: center;
 }
 
