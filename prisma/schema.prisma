@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A customer being KYC-ed.
+model User {
+  id          Int      @id @default(autoincrement())
+  firstName   String
+  lastName    String
+  email       String   @unique
+  kycStatus   String   @default("PENDING")
+  isPrimary   Boolean  @default(false)
+  canWithdraw Boolean  @default(false)
+  cardStatus  String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  cases       Case[]
+
+  @@index([kycStatus])
+  @@index([lastName, firstName])
+}
+
+/// An internal operator reviewing customers.
+model ReviewStaff {
+  id        Int        @id @default(autoincrement())
+  name      String
+  role      String
+  auditLogs AuditLog[]
+}
+
+/// "This customer's KYC needs review."
+model Case {
+  id        Int        @id @default(autoincrement())
+  userId    Int
+  status    String     @default("PENDING")
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  auditLogs AuditLog[]
+
+  @@index([status])
+  @@index([userId])
+}
+
+model AuditLog {
+  id             Int         @id @default(autoincrement())
+  timestamp      DateTime    @default(now())
+  staffId        Int
+  caseId         Int
+  action         String
+  previousStatus String
+  newStatus      String
+  staff          ReviewStaff @relation(fields: [staffId], references: [id])
+  case           Case        @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([timestamp])
+  @@index([caseId])
+}
